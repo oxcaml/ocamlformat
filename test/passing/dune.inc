@@ -9109,6 +9109,42 @@
  (deps tests/.ocamlformat )
  (package ocamlformat)
  (action
+  (with-stdout-to mode_polymorphism.ml.stdout
+   (with-stderr-to mode_polymorphism.ml.stderr
+     (setenv TERM dumb (run %{bin:ocamlformat} --margin-check %{dep:tests/mode_polymorphism.ml}))))))
+
+(rule
+ (alias runtest)
+ (package ocamlformat)
+ (action (diff tests/mode_polymorphism.ml.ref mode_polymorphism.ml.stdout)))
+
+(rule
+ (alias runtest)
+ (package ocamlformat)
+ (action (diff tests/mode_polymorphism.ml.err mode_polymorphism.ml.stderr)))
+
+(rule
+ (deps tests/.ocamlformat )
+ (package ocamlformat)
+ (action
+  (with-stdout-to mode_polymorphism.ml.js-stdout
+   (with-stderr-to mode_polymorphism.ml.js-stderr
+     (setenv TERM dumb (run %{bin:ocamlformat} --profile=janestreet --enable-outside-detected-project --disable-conf-files --max-iters=2 %{dep:tests/mode_polymorphism.ml}))))))
+
+(rule
+ (alias runtest)
+ (package ocamlformat)
+ (action (diff tests/mode_polymorphism.ml.js-ref mode_polymorphism.ml.js-stdout)))
+
+(rule
+ (alias runtest)
+ (package ocamlformat)
+ (action (diff tests/mode_polymorphism.ml.js-err mode_polymorphism.ml.js-stderr)))
+
+(rule
+ (deps tests/.ocamlformat )
+ (package ocamlformat)
+ (action
   (with-stdout-to mode_polymorphism.mli.stdout
    (with-stderr-to mode_polymorphism.mli.stderr
      (setenv TERM dumb (run %{bin:ocamlformat} --margin-check %{dep:tests/mode_polymorphism.mli}))))))
