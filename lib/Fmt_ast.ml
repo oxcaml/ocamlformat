@@ -864,7 +864,8 @@ and fmt_modals ?(pro = fmt "@ ") c modals =
     let head =
       match pbound_morph with
       | None -> var
-      | Some morph -> fmt_modal morph $ str "(" $ var $ str ")"
+      | Some {txt; loc} ->
+          Cmts.fmt c loc ~eol:(fmt "@ ") (str txt $ str "(" $ var $ str ")")
     in
     hovbox 2
       ( head

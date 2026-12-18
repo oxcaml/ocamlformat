@@ -4702,9 +4702,15 @@ mode_bound_var:
   | pbound_var = mode_var
     pbound_mod = iloption(preceded(MOD, mode_consts))
       { { pbound_morph = None; pbound_var; pbound_mod } }
-  | pbound_morph = mode_morph LPAREN pbound_var = mode_var RPAREN
+  | morph_var = mode_morph_var
     pbound_mod = iloption(preceded(MOD, mode_consts))
-      { { pbound_morph = Some pbound_morph; pbound_var; pbound_mod } }
+      { let pbound_morph, pbound_var = morph_var in
+        { pbound_morph = Some pbound_morph; pbound_var; pbound_mod } }
+;
+
+mode_morph_var:
+  | morph = mode_morph LPAREN var = mode_var RPAREN
+      { mkloc morph.txt (make_loc $sloc), var }
 ;
 
 mode_bound_elem:

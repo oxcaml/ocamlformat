@@ -7,7 +7,7 @@ module type S = sig
   val morph : t @ [< past(' m')] -> t
 
   (* regression test: keep the comment with the lower bound when sorting. *)
-  val lower : t @ [< 'a > (* lower *) close('z)] -> u
+  val lower : t @ [< 'a > close('z) (* lower *)] -> u
 
   (* regression test: keep alternatives on the same axis separate. *)
   val same_axis : t @ [> 'm | nonportable | portable] -> u
