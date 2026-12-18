@@ -70,10 +70,9 @@ let dedup_cmts fragment ast comments =
   Set.(to_list (diff (of_list (module Cmt) comments) (of_ast ast)))
 
 let normalize_comments ~normalize_cmt dedup fmt comments =
-  dedup comments
-  |> List.sort ~compare:(fun a b ->
-         Migrate_ast.Location.compare (Cmt.loc a) (Cmt.loc b) )
-  |> List.iter ~f:(fun cmt -> Format.fprintf fmt "%s," (normalize_cmt cmt))
+  dedup comments |> List.map ~f:normalize_cmt
+  |> List.sort ~compare:String.compare
+  |> List.iter ~f:(fun cmt -> Format.fprintf fmt "%s," cmt)
 
 let normalize_parse_result ~normalize_cmt ast_kind ast comments =
   Format.asprintf "AST,%a,COMMENTS,[%a]" (Printast.ast ast_kind) ast
@@ -125,7 +124,7 @@ let sort_attributes : attributes -> attributes =
    blocks in comments, which are only compared using this normalization,
    would be reported as changed. *)
 
-let local_mode = {Location.txt= Mode "local"; loc= Location.none}
+let local_mode = {Location.txt= Pmode "local"; loc= Location.none}
 
 let global_modality = {Location.txt= Modality "global"; loc= Location.none}
 

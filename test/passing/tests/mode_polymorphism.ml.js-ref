@@ -1,0 +1,43 @@
+module type S = sig
+  val bare : t @ ' m' -> t
+  val bound : t @ [< ' m'] -> t
+  val morph : t @ [< past(' m')] -> t
+  val lower : t @ [< 'a > close('z) (* lower *)] -> u
+  val same_axis : t @ [> 'm | nonportable portable] -> u
+
+  (** {[
+        type t = a @ [< 'a (* A *) & 'z (* Z *)] -> b
+      ]} *)
+  val sorted : t
+end
+
+let x @ [< 'm & portable > 'n | contended] = y
+let x : t @ 'm portable = y
+let f (x @ [< 'm & portable]) = x
+let f ~(x : t @ [> 'm | 'n]) = x
+let f ?(x @ [< 'm mod contended portable] = d) = x
+let f (x @ 'm local) = x
+let f (x @ 'm) y @ [> 'm] = x
+let f (x @ 'm) : t @ [> 'm] = x
+let x = f (y : @ [< past('m) mod portable > close('n)])
+let f : type a. a @ 'm -> a @ [> 'm] = fun x -> x
+
+let x =
+  let y @ [> 'm | 'n] = z in
+  y
+;;
+
+let f
+  (x
+    @ [< 'mmmmmmmmmmmm mod contended portable
+       & past('nnnnnnnnnnnn)
+       > 'oooooooooo
+       | contended])
+  =
+  x
+;;
+
+type t = { f : 'a. 'a @ [< 'm & 'n] -> 'a }
+type t = C : (a @ [> 'm | 'n] -> b) -> t
+
+module M @ 'm = N
