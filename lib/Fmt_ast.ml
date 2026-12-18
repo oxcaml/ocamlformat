@@ -853,8 +853,14 @@ and type_constr_and_body c xbody =
 
 and fmt_modals ?(pro = fmt "@ ") c modals =
   let fmt_modal {txt; loc} = Cmts.fmt c loc (str txt) ~eol:(fmt "@ ") in
+  let mode_var_name var =
+    if String.length var > 1 && Char.equal var.[1] '\'' then "' " ^ var
+    else "'" ^ var
+  in
   let fmt_mode_bound_var {pbound_morph; pbound_var; pbound_mod} =
-    let var = fmt_modal {pbound_var with txt= "'" ^ pbound_var.txt} in
+    let var =
+      fmt_modal {pbound_var with txt= mode_var_name pbound_var.txt}
+    in
     let head =
       match pbound_morph with
       | None -> var
@@ -874,7 +880,7 @@ and fmt_modals ?(pro = fmt "@ ") c modals =
   let fmt_mode {txt; loc} =
     match txt with
     | Pmode mode -> fmt_modal {txt= mode; loc}
-    | Pmode_var var -> fmt_modal {txt= "'" ^ var; loc}
+    | Pmode_var var -> fmt_modal {txt= mode_var_name var; loc}
     | Pmode_bounded {pmode_upper; pmode_lower} ->
         let has_upper = not (List.is_empty pmode_upper) in
         let has_lower = not (List.is_empty pmode_lower) in
