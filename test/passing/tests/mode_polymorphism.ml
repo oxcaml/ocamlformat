@@ -1,16 +1,12 @@
 module type S = sig
-  (* regression test: keep the space that prevents 'm' lexing as a char. *)
   val bare : t @ ' m' -> t
   val bound : t @ [< ' m'] -> t
   val morph : t @ [< past(' m')] -> t
 
-  (* regression test: keep the comment with the lower bound when sorting. *)
   val lower : t @ [> close('z) (* lower *) < 'a] -> u
 
-  (* regression test: keep alternatives on the same axis separate. *)
   val same_axis : t @ [> 'm | nonportable | portable] -> u
 
-  (* regression test: move comments with their variables in docstrings. *)
   (** {[ type t = a @ [< 'z (* Z *) & 'a (* A *)] -> b ]} *)
   val sorted : t
 end
