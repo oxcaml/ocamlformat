@@ -30,3 +30,15 @@ val cmts :
         & (* 5 *) many (* 6 *)]
        (* 7 *)
   -> unit
+
+val labelled : x:'a @ [< 'm & portable] -> ?y:'b @ [> 'm | 'n] -> 'a @ [> 'm]
+
+val higher_order : ('a @ 'm -> 'b @ 'n) @ [> 'm | 'n] -> unit
+
+external ext : 'a @ 'm portable -> 'a @ 'm = "ext"
+
+type v = C of ('a @ 'm -> 'a) | D : ('a @ [< 'm & 'n] -> 'a) -> v
+
+class type c = object
+  method f : 'a @ [< 'm & portable] -> 'a
+end

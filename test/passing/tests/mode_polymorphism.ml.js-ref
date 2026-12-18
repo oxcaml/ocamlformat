@@ -33,3 +33,34 @@ let x @ 'm portable = y
 let f x = ((x : @ 'm) [@keep 1])
 let g x = ((x : t @ 'm) [@keep 2])
 let h x = k (fun y -> ((y : @ [< 'm]) [@keep 3]))
+
+let x @ [< 'm & portable > 'n | contended] = y
+let x : t @ 'm portable = y
+let f (x @ [< 'm & portable]) = x
+let f ~(x : t @ [> 'm | 'n]) = x
+let f ?(x @ [< 'm mod contended portable] = d) = x
+let f (x @ 'm local) = x
+let f (x @ 'm) y @ [> 'm] = x
+let f (x @ 'm) : t @ [> 'm] = x
+let x = f (y : @ [< past('m) mod portable > close('n)])
+let f : type a. a @ 'm -> a @ [> 'm] = fun x -> x
+
+let x =
+  let y @ [> 'm | 'n] = z in
+  y
+;;
+
+let f
+  (x
+    @ [< 'mmmmmmmmmmmm mod contended portable
+       & past('nnnnnnnnnnnn)
+       > 'oooooooooo
+       | contended])
+  =
+  x
+;;
+
+type t = { f : 'a. 'a @ [< 'm & 'n] -> 'a }
+type t = C : (a @ [> 'm | 'n] -> b) -> t
+
+module M @ 'm = N
