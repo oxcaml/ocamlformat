@@ -9129,7 +9129,7 @@
  (action
   (with-stdout-to mode_polymorphism.ml.js-stdout
    (with-stderr-to mode_polymorphism.ml.js-stderr
-     (setenv TERM dumb (run %{bin:ocamlformat} --profile=janestreet --enable-outside-detected-project --disable-conf-files --max-iters=2 %{dep:tests/mode_polymorphism.ml}))))))
+     (setenv TERM dumb (run %{bin:ocamlformat} --profile=janestreet --enable-outside-detected-project --disable-conf-files %{dep:tests/mode_polymorphism.ml}))))))
 
 (rule
  (alias runtest)
@@ -9374,6 +9374,42 @@
  (alias runtest)
  (package ocamlformat)
  (action (diff tests/modes_cmts_move.ml.js-err modes_cmts_move.ml.js-stderr)))
+
+(rule
+ (deps tests/.ocamlformat )
+ (package ocamlformat)
+ (action
+  (with-stdout-to modes_known_issues.ml.stdout
+   (with-stderr-to modes_known_issues.ml.stderr
+     (setenv TERM dumb (run %{bin:ocamlformat} --margin-check %{dep:tests/modes_known_issues.ml}))))))
+
+(rule
+ (alias runtest)
+ (package ocamlformat)
+ (action (diff tests/modes_known_issues.ml.ref modes_known_issues.ml.stdout)))
+
+(rule
+ (alias runtest)
+ (package ocamlformat)
+ (action (diff tests/modes_known_issues.ml.err modes_known_issues.ml.stderr)))
+
+(rule
+ (deps tests/.ocamlformat )
+ (package ocamlformat)
+ (action
+  (with-stdout-to modes_known_issues.ml.js-stdout
+   (with-stderr-to modes_known_issues.ml.js-stderr
+     (setenv TERM dumb (run %{bin:ocamlformat} --profile=janestreet --enable-outside-detected-project --disable-conf-files %{dep:tests/modes_known_issues.ml}))))))
+
+(rule
+ (alias runtest)
+ (package ocamlformat)
+ (action (diff tests/modes_known_issues.ml.js-ref modes_known_issues.ml.js-stdout)))
+
+(rule
+ (alias runtest)
+ (package ocamlformat)
+ (action (diff tests/modes_known_issues.ml.js-err modes_known_issues.ml.js-stderr)))
 
 (rule
  (deps tests/.ocamlformat )

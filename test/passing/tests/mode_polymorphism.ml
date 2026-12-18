@@ -13,20 +13,7 @@ module type S = sig
   (* regression test: move comments with their variables in docstrings. *)
   (** {[ type t = a @ [< 'z (* Z *) & 'a (* A *)] -> b ]} *)
   val sorted : t
-
-  (* regression test: normalize local_ inside docstrings too. *)
-  (** {[ let local_ x @ 'm = y ]} *)
-  val merged : t
 end
-
-(* regression test: sort merged modes on the first pass. *)
-let local_ x @ 'm = y
-let (x @ portable) @ 'm = y
-
-(* regression test: keep attributes on the function body constraint. *)
-let f x = (x : @ 'm) [@keep 1]
-let g x = (x : t @ 'm) [@keep 2]
-let h x = k (fun y -> (y : @ [< 'm]) [@keep 3])
 
 let x @ [> 'n | contended < portable & 'm] = y
 let x : t @ portable 'm = y

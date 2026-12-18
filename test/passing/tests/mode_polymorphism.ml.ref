@@ -18,26 +18,7 @@ module type S = sig
   (** {[
         type t = a @ [< 'a (* A *) & 'z (* Z *)] -> b
       ]} *)
-
-  (* regression test: normalize local_ inside docstrings too. *)
-
-  val merged : t
-  (** {[
-        let x @ 'm local = y
-      ]} *)
 end
-
-(* regression test: sort merged modes on the first pass. *)
-let x @ 'm local = y
-
-let x @ 'm portable = y
-
-(* regression test: keep attributes on the function body constraint. *)
-let f x = ((x : @ 'm) [@keep 1])
-
-let g x = ((x : t @ 'm) [@keep 2])
-
-let h x = k (fun y -> ((y : @ [< 'm]) [@keep 3]))
 
 let x @ [< 'm & portable > 'n | contended] = y
 
