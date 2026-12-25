@@ -42,3 +42,136 @@ type v = C of ('a @ 'm -> 'a) | D : ('a @ [< 'm & 'n] -> 'a) -> v
 class type c = object
   method f : 'a @ [< 'm & portable] -> 'a
 end
+
+val many_args :
+     first:'a @ [< 'm & portable]
+  -> second:'b @ [> 'n | contended]
+  -> ?third:'c @ [< 'k & past('m) mod portable]
+  -> ('a @ 'm -> 'b @ [> 'n] -> 'c @ [< 'k]) @ [< 'f & portable]
+  -> 'c @ [< 'k & 'm > 'n | contended]
+
+val many_bounds :
+     'a
+     @ [< 'a
+        & 'b
+        & 'c
+        & past('d) mod contended portable
+        & close('e) mod global unique
+        & local many stateless
+        > 'f
+        | 'g
+        | 'h
+        | contended nonportable]
+  -> 'b @ [< 'a & 'b & portable > 'f | 'g | contended]
+  -> 'a @ [> 'f | 'g | 'h]
+
+val long_higher_order :
+     'a t @ [< 'm & portable]
+  -> init:'acc @ [< 'a & 'm > 'b]
+  -> f:
+       (   index:int
+        -> acc:'acc @ [< 'a & 'm > 'b]
+        -> elem:'a @ [< 'm & portable]
+        -> 'acc @ [< 'a & 'm > 'b] )
+     @ [< 'f & contended portable]
+  -> 'acc @ [< 'a & 'm > 'b]
+
+type long_record =
+  { field_one: 'a. 'a @ [< 'm & portable] -> 'a @ [> 'm | contended]
+  ; field_two:
+      'a 'b.
+         'a @ [< 'm & past('n) mod portable]
+      -> 'b @ [> 'm | 'n]
+      -> 'a * 'b @ [> 'm | 'n] }
+
+module type Long_sig = sig
+  val many_args :
+       first:'a @ [< 'm & portable]
+    -> second:'b @ [> 'n | contended]
+    -> ?third:'c @ [< 'k & past('m) mod portable]
+    -> ('a @ 'm -> 'b @ [> 'n] -> 'c @ [< 'k]) @ [< 'f & portable]
+    -> 'c @ [< 'k & 'm > 'n | contended]
+
+  val long_higher_order :
+       'a t @ [< 'm & portable]
+    -> init:'acc @ [< 'a & 'm > 'b]
+    -> f:
+         (   index:int
+          -> acc:'acc @ [< 'a & 'm > 'b]
+          -> elem:'a @ [< 'm & portable]
+          -> 'acc @ [< 'a & 'm > 'b] )
+       @ [< 'f & contended portable]
+    -> 'acc @ [< 'a & 'm > 'b]
+
+  val many_bounds :
+       'a
+       @ [< 'a
+          & 'b
+          & 'c
+          & past('d) mod contended portable
+          & close('e) mod global unique
+          & local many stateless
+          > 'f
+          | 'g
+          | 'h
+          | contended nonportable]
+    -> 'b @ [< 'a & 'b & portable > 'f | 'g | contended]
+    -> 'a @ [> 'f | 'g | 'h]
+
+  val multi_long_bounds :
+       first:'a
+       @ [< 'a
+          & 'b
+          & 'c
+          & past('d) mod contended portable
+          & close('e) mod global unique
+          > 'f
+          | 'g
+          | contended nonportable]
+    -> second:'b
+       @ [< close('a) mod global many
+          & 'b
+          & 'c
+          & past('e) mod contended stateless
+          > 'g
+          | 'h
+          | local uncontended]
+    -> 'c
+       @ [< 'a
+          & 'b
+          & 'c
+          & past('d) mod global portable
+          > 'f
+          | 'g
+          | 'h
+          | contended stateless]
+
+  val higher_order_long_bounds :
+       'a t @ [< 'm & portable]
+    -> f:
+         (   acc:'acc
+             @ [< 'a
+                & 'b
+                & past('m) mod contended portable
+                & close('n) mod global unique
+                > 'f
+                | 'g
+                | contended nonportable]
+          -> elem:'a @ [< 'm & 'n & portable > 'f]
+          -> 'acc
+             @ [< 'a
+                & 'b
+                & past('m) mod contended portable
+                > 'f
+                | 'g
+                | 'h
+                | contended] )
+       @ [< 'f1
+          & 'f2
+          & past('m) mod contended portable
+          & close('n) mod immutable stateless
+          > 'g1
+          | 'g2
+          | contended nonportable]
+    -> 'acc @ [< 'a & 'b > 'f | 'g]
+end

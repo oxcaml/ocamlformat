@@ -3,12 +3,100 @@ module type S = sig
   val bound : t @ [< ' m'] -> t
   val morph : t @ [< past(' m')] -> t
   val lower : t @ [< 'a > close('z) (* lower *)] -> u
+
+  (* CR-someday: Consider prohibiting this kind of merging. It changes the AST, but both
+     ASTs are currently type errors (though the join version could in principle at some
+     point be meaningful, albeit strange). *)
   val same_axis : t @ [> 'm | nonportable portable] -> u
 
   (** {[
         type t = a @ [< 'a (* A *) & 'z (* Z *)] -> b
       ]} *)
   val sorted : t
+
+  val many_args
+    :  first:'a @ [< 'm & portable]
+    -> second:'b @ [> 'n | contended]
+    -> ?third:'c @ [< 'k & past('m) mod portable]
+    -> ('a @ 'm -> 'b @ [> 'n] -> 'c @ [< 'k]) @ [< 'f & portable]
+    -> 'c @ [< 'k & 'm > 'n | contended]
+
+  val long_higher_order
+    :  'a t @ [< 'm & portable]
+    -> init:'acc @ [< 'a & 'm > 'b]
+    -> f:
+         (index:int
+          -> acc:'acc @ [< 'a & 'm > 'b]
+          -> elem:'a @ [< 'm & portable]
+          -> 'acc @ [< 'a & 'm > 'b])
+       @ [< 'f & contended portable]
+    -> 'acc @ [< 'a & 'm > 'b]
+
+  val many_bounds
+    :  'a
+       @ [< 'a
+          & 'b
+          & 'c
+          & past('d) mod contended portable
+          & close('e) mod global unique
+          & local many stateless
+          > 'f
+          | 'g
+          | 'h
+          | contended nonportable]
+    -> 'b @ [< 'a & 'b & portable > 'f | 'g | contended]
+    -> 'a @ [> 'f | 'g | 'h]
+
+  val multi_long_bounds
+    :  first:'a
+       @ [< 'a
+          & 'b
+          & 'c
+          & past('d) mod contended portable
+          & close('e) mod global unique
+          > 'f
+          | 'g
+          | contended nonportable]
+    -> second:'b
+       @ [< close('a) mod global many
+          & 'b
+          & 'c
+          & past('e) mod contended stateless
+          > 'g
+          | 'h
+          | local uncontended]
+    -> 'c
+       @ [< 'a
+          & 'b
+          & 'c
+          & past('d) mod global portable
+          > 'f
+          | 'g
+          | 'h
+          | contended stateless]
+
+  val higher_order_long_bounds
+    :  'a t @ [< 'm & portable]
+    -> f:
+         (acc:'acc
+          @ [< 'a
+             & 'b
+             & past('m) mod contended portable
+             & close('n) mod global unique
+             > 'f
+             | 'g
+             | contended nonportable]
+          -> elem:'a @ [< 'm & 'n & portable > 'f]
+          -> 'acc
+             @ [< 'a & 'b & past('m) mod contended portable > 'f | 'g | 'h | contended])
+       @ [< 'f1
+          & 'f2
+          & past('m) mod contended portable
+          & close('n) mod immutable stateless
+          > 'g1
+          | 'g2
+          | contended nonportable]
+    -> 'acc @ [< 'a & 'b > 'f | 'g]
 end
 
 let x @ [< 'm & portable > 'n | contended] = y
@@ -41,3 +129,111 @@ type t = { f : 'a. 'a @ [< 'm & 'n] -> 'a }
 type t = C : (a @ [> 'm | 'n] -> b) -> t
 
 module M @ 'm = N
+
+let many_args
+  ~(first : 'a @ [< 'm & portable])
+  ~(second : 'b @ [> 'n | contended])
+  ?(third : 'c @ [< 'k & past('m) mod portable] = default)
+  (fourth @ [> 'm | 'n])
+  : 'd @ [< 'k & 'm > 'n | contended]
+  =
+  body
+;;
+
+let long_higher_order
+  (xs : 'a t @ [< 'm & portable])
+  ~(init : 'acc @ [< 'a & 'm > 'b])
+  ~(f :
+      ('acc @ [< 'a & 'm > 'b] -> 'a @ 'm -> 'acc @ [< 'a & 'm > 'b])
+      @ [< 'f & contended portable])
+  : 'acc @ [< 'a & 'm > 'b]
+  =
+  fold xs ~init ~f
+;;
+
+let long_fun_expr =
+  apply
+    ~init:(x : 'a @ [< 'm & portable > 'n])
+    ~f:
+      (fun
+        (acc : 'acc @ [< 'a & 'm > 'b])
+        (elem : 'a @ [< 'm & portable])
+        @ [< 'a & 'm > 'b]
+      -> (step acc elem : 'acc @ [< 'a & 'm > 'b]))
+;;
+
+let many_bounds
+  (x :
+    'a
+    @ [< 'a
+       & 'b
+       & 'c
+       & past('d) mod contended portable
+       & close('e) mod global unique
+       & local many stateless
+       > 'f
+       | 'g
+       | 'h
+       | contended nonportable])
+  =
+  x
+;;
+
+let multi_long_bounds
+  ~(first :
+      'a
+      @ [< 'a
+         & 'b
+         & 'c
+         & past('d) mod contended portable
+         & close('e) mod global unique
+         > 'f
+         | 'g
+         | contended nonportable])
+  ~(second :
+      'b
+      @ [< close('a) mod global many
+         & 'b
+         & 'c
+         & past('e) mod contended stateless
+         > 'g
+         | 'h
+         | local uncontended])
+  : 'c
+  @ [< 'a & 'b & 'c & past('d) mod global portable > 'f | 'g | 'h | contended stateless]
+  =
+  combine first second
+;;
+
+let higher_order_long_bounds
+  (xs : 'a t @ [< 'm & portable])
+  ~(f :
+      (acc:'acc
+       @ [< 'a
+          & 'b
+          & past('m) mod contended portable
+          & close('n) mod global unique
+          > 'f
+          | 'g
+          | contended nonportable]
+       -> elem:'a @ [< 'm & 'n & portable > 'f]
+       -> 'acc @ [< 'a & 'b & past('m) mod contended portable > 'f | 'g | 'h | contended])
+      @ [< 'f1
+         & 'f2
+         & past('m) mod contended portable
+         & close('n) mod immutable stateless
+         > 'g1
+         | 'g2
+         | contended nonportable])
+  : 'acc @ [< 'a & 'b > 'f | 'g]
+  =
+  fold xs ~f
+;;
+
+type long_gadt =
+  | Long_ctor :
+      ('a @ [< 'm & portable]
+       -> 'b @ [> 'n | contended]
+       -> ('a @ 'm -> 'b @ [> 'n] -> 'c @ [< 'k & 'm]) @ [< 'f & portable]
+       -> 'c @ [> 'm | 'n])
+      -> 'c long_gadt
